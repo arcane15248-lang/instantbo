@@ -61,3 +61,4 @@ jobs:
         with:
           path: bot-data
           key: bot-state-${{ github.run_id }}-${{ github.run_attempt }}
+# cron check
