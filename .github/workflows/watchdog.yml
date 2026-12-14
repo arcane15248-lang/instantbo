@@ -30,7 +30,7 @@ jobs:
 
           if [ "${active:-0}" = "0" ]; then
             echo "No hay ejecución activa; iniciando bot.yml"
-            gh workflow run bot.yml --ref main
+            gh workflow run bot.yml --repo "$REPO" --ref main
           else
             echo "El bot ya tiene una ejecución activa."
           fi
