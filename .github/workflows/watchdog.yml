@@ -2,7 +2,7 @@ name: Bot Watchdog
 
 on:
   schedule:
-    - cron: '3-59/6 * * * *'
+    - cron: '3-59/4 * * * *'
   workflow_dispatch:
 
 permissions:
