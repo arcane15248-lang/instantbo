@@ -1,0 +1,36 @@
+name: Bot Watchdog
+
+on:
+  schedule:
+    - cron: '3-59/6 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Check and restart bot if needed
+        run: |
+          set -euo pipefail
+
+          active=$(gh api "repos/$REPO/actions/workflows/bot.yml/runs?per_page=30" \
+            --jq '[.workflow_runs[]
+                   | select(.status=="in_progress" or .status=="queued" or .status=="waiting")
+                   ] | length')
+
+          echo "Ejecuciones activas del bot: ${active:-0}"
+
+          if [ "${active:-0}" = "0" ]; then
+            echo "No hay ejecución activa; iniciando bot.yml"
+            gh workflow run bot.yml --ref main
+          else
+            echo "El bot ya tiene una ejecución activa."
+          fi
