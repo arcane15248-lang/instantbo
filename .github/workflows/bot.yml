@@ -1,0 +1,63 @@
+name: InstantViewBot 24/7
+
+# Runs the bot in 5-minute cycles around the clock. Messages that arrive
+# while the bot is between cycles stay queued on the chatmail relay and are
+# processed on the next cycle, so nothing is lost.
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # every 5 minutes (UTC)
+  workflow_dispatch:          # manual "Run workflow" button for testing
+
+# Never run two bot instances at the same time (they would fight over the
+# account): runs are serialized in a queue instead of cancelled.
+concurrency:
+  group: instantviewbot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  serve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python test_preview.py
+
+      - name: Restore bot state
+        id: state
+        uses: actions/cache/restore@v4
+        with:
+          path: bot-data
+          key: bot-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bot-state-
+
+      - name: Run bot (invite link is printed in these logs)
+        env:
+          RUN_SECONDS: '250'
+          BOT_BACKUP_PASSPHRASE: ${{ secrets.BOT_BACKUP_PASSPHRASE }}
+          BOT_ADDR: ${{ secrets.BOT_ADDR }}
+          BOT_PASSWORD: ${{ secrets.BOT_PASSWORD }}
+        run: python bot.py
+
+      - name: Save bot state
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: bot-data
+          key: bot-state-${{ github.run_id }}-${{ github.run_attempt }}
