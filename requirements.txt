@@ -1,0 +1,5 @@
+deltachat2[full]>=2.58,<3
+requests>=2.31
+beautifulsoup4>=4.12
+Pillow>=10.0
+qrcode>=7.4
