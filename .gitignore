@@ -1,0 +1,12 @@
+# Runtime state — never upload this folder to GitHub
+bot-data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Exports / scratch
+export_tmp/
+*.tar
